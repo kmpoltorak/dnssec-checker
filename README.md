@@ -34,7 +34,7 @@ Checked:       2026-10-23T19:58:40Z, 11 queries, 453 ms
 
 ## Install
 
-Requires Go 1.27.2 or newer.
+Requires Go 1.27.5 or newer.
 
 ```sh
 go install github.com/kmpoltorak/dnssec-checker/cmd/dnssec-checker@latest
