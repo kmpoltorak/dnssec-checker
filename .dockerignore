@@ -4,3 +4,4 @@
 /dnssec-checker
 *.test
 *.out
+dist
