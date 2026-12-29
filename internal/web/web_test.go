@@ -54,7 +54,7 @@ func TestPage(t *testing.T) {
 
 	resp, body = get(t, ts, "/?domain=Example.COM")
 	for _, want := range []string{
-		`class="verdict yes"`, "DNSSEC: YES, valid", "SECURE", "Chain of trust", "matches the IANA root trust anchor",
+		`class="card verdict yes"`, "DNSSEC: YES, valid", "SECURE", "Chain of trust", "matches the IANA root trust anchor",
 		"Records of example.com.", "1 record(s), signed by example.com.", "example.com. DS ", "(agrees)",
 		`value="Example.COM"`, `href="/api/check?domain=example.com."`,
 	} {
@@ -70,7 +70,7 @@ func TestPage(t *testing.T) {
 func TestPageVerdicts(t *testing.T) {
 	ts, srv := setup(t, 4)
 	srv.Set("example.com.", dns.TypeSOA, dnstest.Reply{Drop: -1})
-	if _, body := get(t, ts, "/?domain=example.com"); !strings.Contains(body, `class="verdict unknown"`) || !strings.Contains(body, "Error: ") {
+	if _, body := get(t, ts, "/?domain=example.com"); !strings.Contains(body, `class="card verdict unknown"`) || !strings.Contains(body, "Error: ") {
 		t.Errorf("network failure page:\n%s", body)
 	}
 }
@@ -91,7 +91,7 @@ func TestIncompleteLookupPageAndAPI(t *testing.T) {
 	ts, srv := setup(t, 4)
 	srv.Set("example.com.", dns.TypeAAAA, dnstest.Reply{Rcode: dns.RcodeServerFailure})
 	resp, body := get(t, ts, "/?domain=example.com")
-	for _, want := range []string{`class="verdict unknown"`, "INDETERMINATE", "AAAA answer for example.com. could not be checked", "SOA signed by key", "its own SOA answer: NOERROR AD=1", "(agrees)"} {
+	for _, want := range []string{`class="card verdict unknown"`, "INDETERMINATE", "AAAA answer for example.com. could not be checked", "SOA signed by key", "its own SOA answer: NOERROR AD=1", "(agrees)"} {
 		if !strings.Contains(body, want) {
 			t.Errorf("incomplete result page lacks %q", want)
 		}

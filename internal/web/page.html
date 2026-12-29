@@ -3,37 +3,58 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{{with .Report}}{{.NormalizedDomain}}: {{.Status}} · {{end}}DNSSEC checker</title>
+<title>{{with .Report}}{{.NormalizedDomain}}: {{.Status}} · {{end}}DNSSEC Checker</title>
 <link rel="stylesheet" href="/style.css">
 </head>
 <body>
+<header class="top"><div>
+  <a class="brand" href="/"><div><h1>DNSSEC Checker</h1><p>The chain of trust, from the IANA root key</p></div></a>
+  {{with .Report}}<a class="muted" href="/api/check?domain={{.NormalizedDomain}}">JSON</a>{{end}}
+</div></header>
 <main>
-  <h1>DNSSEC checker</h1>
-  <p class="lead">Validates the chain of trust of a domain from the IANA root key and shows the records that prove it.</p>
-
-  <form method="get" action="/" role="search">
-    <label for="domain">Domain</label>
-    <div class="row">
-      <input id="domain" name="domain" type="text" value="{{.Domain}}" placeholder="example.com"
-             required maxlength="1024" autocomplete="off" autocapitalize="off" spellcheck="false" autofocus>
-      <button type="submit">Check</button>
-    </div>
-  </form>
-
-  {{with .Error}}<p class="error" role="alert">{{.}}</p>{{end}}
-
-  {{with .Report}}
-  <section class="verdict {{.DNSSEC}}" aria-live="polite">
-    <p class="name">{{.NormalizedDomain}}</p>
-    <p class="answer">DNSSEC: {{if eq .DNSSEC "yes"}}YES, valid{{else if eq .DNSSEC "no"}}NO, not signed{{else if eq .DNSSEC "broken"}}BROKEN, validation fails{{else}}UNKNOWN, could not be checked{{end}} <span class="status">{{.Status}}</span></p>
-    <p>{{.Summary}}</p>
-  </section>
-
-  {{if .Chain}}
-  <section>
-    <h2>Chain of trust</h2>
-    <p class="hint">Validated locally, link by link, from the IANA root key.</p>
-    <ol class="steps">
+  <div class="side">
+    <section class="card">
+      <h2>New check</h2>
+      <form method="get" action="/" role="search">
+        <label class="label">Domain
+          <input class="field mono" name="domain" type="text" value="{{.Domain}}" placeholder="example.com"
+                 required maxlength="1024" autocomplete="off" autocapitalize="off" spellcheck="false" autofocus></label>
+        <button type="submit">Check</button>
+      </form>
+    </section>
+    {{with .Report}}
+    <section class="card details">
+      <h2 class="section">Details</h2>
+      <dl>
+        <dt>Zone</dt><dd>{{with .Zone}}{{.}}{{else}}unknown{{end}}</dd>
+        <dt>Name exists</dt><dd>{{with .NameExists}}{{if deref .}}yes{{else}}no (NXDOMAIN){{end}}{{else}}unknown{{end}}</dd>
+        {{with .AliasChain}}<dt>Alias</dt><dd>{{range $i, $a := .}}{{if $i}} → {{end}}{{$a}}{{end}}</dd>{{end}}
+        {{with .NS}}<dt>Name servers</dt><dd>{{range $i, $n := .}}{{if $i}}, {{end}}{{$n}}{{end}}</dd>{{end}}
+        <dt>Resolver</dt><dd>{{.Resolver.Address}}{{with .Resolver.Response}}, its own SOA answer: {{.Rcode}} AD={{if .AD}}1{{else}}0{{end}}{{end}}{{with .Resolver.Agrees}}{{if deref .}} (agrees){{else}} (disagrees){{end}}{{end}}</dd>
+        <dt>Checked</dt><dd>{{.CheckedAt}}, {{len .Queries}} queries, {{.DurationMS}} ms</dd>
+      </dl>
+    </section>
+    {{end}}
+  </div>
+  <div class="content">
+    {{with .Error}}<div class="card"><p class="error" role="alert">{{.}}</p></div>{{end}}
+    {{with .Report}}
+    <section class="card verdict {{.DNSSEC}}" aria-live="polite">
+      <div class="headline">
+        <div>
+          <strong>DNSSEC: {{if eq .DNSSEC "yes"}}YES, valid{{else if eq .DNSSEC "no"}}NO, not signed{{else if eq .DNSSEC "broken"}}BROKEN, validation fails{{else}}UNKNOWN, could not be checked{{end}}</strong>
+          <p class="name">{{.NormalizedDomain}}</p>
+        </div>
+        <span class="pill {{if eq .DNSSEC "yes"}}ok{{else if eq .DNSSEC "no"}}warn{{else if eq .DNSSEC "broken"}}bad{{else}}muted{{end}}">{{.Status}}</span>
+      </div>
+      <p class="summary">{{.Summary}}</p>
+      {{range .Warnings}}<p class="warning">Warning: {{.}}</p>{{end}}
+      {{range .Errors}}<p class="error">Error: {{.}}</p>{{end}}
+    </section>
+    {{if .Chain}}
+    <section class="card">
+      <h2 class="section">Chain of trust</h2>
+      <ol class="steps">
       {{range .Chain}}
       <li class="{{.Result}}">
         <span class="mark" aria-label="{{.Result}}">{{mark .Result}}</span>
@@ -43,14 +64,13 @@
 {{end}}</pre></details>{{end}}
       </li>
       {{end}}
-    </ol>
-  </section>
-  {{end}}
-
-  {{if .Lookups}}
-  <section>
-    <h2>Records of {{.NormalizedDomain}}</h2>
-    <ol class="steps">
+      </ol>
+    </section>
+    {{end}}
+    {{if .Lookups}}
+    <section class="card">
+      <h2 class="section">Records of {{.NormalizedDomain}}</h2>
+      <ol class="steps">
       {{range .Lookups}}
       <li class="{{.Result}}">
         <span class="mark" aria-label="{{.Result}}">{{mark .Result}}</span>
@@ -60,25 +80,13 @@
 {{end}}</pre></details>{{end}}
       </li>
       {{end}}
-    </ol>
-  </section>
-  {{end}}
-
-  <section>
-    <h2>Details</h2>
-    <dl>
-      <dt>Zone</dt><dd>{{with .Zone}}{{.}}{{else}}unknown{{end}}</dd>
-      <dt>Name exists</dt><dd>{{with .NameExists}}{{if deref .}}yes{{else}}no (NXDOMAIN){{end}}{{else}}unknown{{end}}</dd>
-      {{with .AliasChain}}<dt>Alias</dt><dd>{{range $i, $a := .}}{{if $i}} → {{end}}{{$a}}{{end}}</dd>{{end}}
-      {{with .NS}}<dt>Name servers</dt><dd>{{range $i, $n := .}}{{if $i}}, {{end}}{{$n}}{{end}}</dd>{{end}}
-      <dt>Resolver</dt><dd>{{.Resolver.Address}}{{with .Resolver.Response}}, its own SOA answer: {{.Rcode}} AD={{if .AD}}1{{else}}0{{end}}{{end}}{{with .Resolver.Agrees}}{{if deref .}} (agrees){{else}} (disagrees){{end}}{{end}}</dd>
-      <dt>Checked</dt><dd>{{.CheckedAt}}, {{len .Queries}} queries, {{.DurationMS}} ms</dd>
-    </dl>
-    {{range .Warnings}}<p class="warning">Warning: {{.}}</p>{{end}}
-    {{range .Errors}}<p class="error">Error: {{.}}</p>{{end}}
-    <p class="hint"><a href="/api/check?domain={{.NormalizedDomain}}">This report as JSON</a></p>
-  </section>
-  {{end}}
+      </ol>
+    </section>
+    {{end}}
+    {{else}}{{if not .Error}}
+    <section class="card empty"><strong>No check yet</strong><p>Enter a domain to validate its chain of trust link by link and see the records that prove it.</p></section>
+    {{end}}{{end}}
+  </div>
 </main>
 </body>
 </html>
