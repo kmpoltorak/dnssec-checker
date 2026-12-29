@@ -1,10 +1,11 @@
 # Build a static binary, then run it on a minimal non-root image.
-FROM golang:1.27.5 AS build
+FROM --platform=$BUILDPLATFORM golang:1.27.5 AS build
 WORKDIR /src
 COPY go.mod go.sum ./
 RUN go mod download
 COPY . .
-RUN CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o /dnssec-checker ./cmd/dnssec-checker
+ARG VERSION= TARGETOS TARGETARCH
+RUN CGO_ENABLED=0 GOOS=$TARGETOS GOARCH=$TARGETARCH go build -trimpath -ldflags="-s -w -X main.version=${VERSION}" -o /dnssec-checker ./cmd/dnssec-checker
 
 FROM gcr.io/distroless/static-debian12:nonroot
 COPY --from=build /dnssec-checker /dnssec-checker

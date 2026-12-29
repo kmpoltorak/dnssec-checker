@@ -13,3 +13,4 @@
 
 # Local settings for docker compose
 .env
+/dist/

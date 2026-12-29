@@ -34,7 +34,10 @@ Checked:       2026-10-23T19:58:40Z, 11 queries, 453 ms
 
 ## Install
 
-Requires Go 1.27.5 or newer.
+Binaries for Linux and macOS (amd64, arm64) are in
+[Releases](https://github.com/kmpoltorak/dnssec-checker/releases), and
+`ghcr.io/kmpoltorak/dnssec-checker` is an image for amd64 and arm64.
+Or with Go 1.27.5 or newer:
 
 ```sh
 go install github.com/kmpoltorak/dnssec-checker/cmd/dnssec-checker@latest
