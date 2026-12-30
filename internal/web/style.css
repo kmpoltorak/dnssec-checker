@@ -22,7 +22,7 @@ h1, h2, p, dl, dd, ul, ol { margin: 0; }
 .top { position: sticky; top: 0; z-index: 1; border-bottom: 1px solid var(--line); background: var(--bg); }
 .top > div { max-width: 80rem; margin: 0 auto; padding: .75rem 1.5rem; display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
 .brand { display: flex; align-items: center; gap: .75rem; text-decoration: none; }
-.brand::before { content: ""; width: 2rem; height: 2rem; flex: none; border-radius: .5rem; background: linear-gradient(to bottom right, #615fff, #00d492); }
+.brand::before { content: ""; width: 2rem; height: 2rem; flex: none; background: url(icon.svg) center / contain no-repeat; }
 .brand h1 { font-size: .875rem; font-weight: 600; }
 .brand p { font-size: .75rem; color: var(--muted); }
 main { max-width: 80rem; margin: 0 auto; padding: 1.5rem; display: grid; gap: 1.25rem; align-items: start; }

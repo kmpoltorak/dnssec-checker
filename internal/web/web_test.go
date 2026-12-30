@@ -43,7 +43,7 @@ func TestPage(t *testing.T) {
 		t.Errorf("empty page: %d\n%s", resp.StatusCode, body)
 	}
 	for k, want := range map[string]string{
-		"Content-Security-Policy": "default-src 'none'; style-src 'self'",
+		"Content-Security-Policy": "default-src 'none'; style-src 'self'; img-src 'self'",
 		"X-Content-Type-Options":  "nosniff",
 		"Content-Type":            "text/html; charset=utf-8",
 	} {
@@ -149,6 +149,9 @@ func TestMethodsAndPaths(t *testing.T) {
 	}
 	if resp, body := get(t, ts, "/style.css"); resp.StatusCode != 200 || !strings.Contains(body, ".verdict") {
 		t.Errorf("style.css: %d", resp.StatusCode)
+	}
+	if resp, _ := get(t, ts, "/icon.svg"); resp.StatusCode != 200 || resp.Header.Get("Content-Type") != "image/svg+xml" {
+		t.Errorf("icon.svg: %d %s", resp.StatusCode, resp.Header.Get("Content-Type"))
 	}
 }
 
